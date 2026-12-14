@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://leonida-news.de/"
-STAND = ("2026-11-24", "24. November 2026")
+STAND = ("2026-12-14", "14. Dezember 2026")
 
 PSD = "https://store.playstation.com/de-de/product/EP1004-PPSA01547_00-GTAVIULTIMATE001"
 R_PRE = "https://www.rockstargames.com/newswire/article/5171972o3ak5oa/pre-order-grand-theft-auto-vi-on-june-25"
@@ -331,11 +331,11 @@ GUIDES += [
         "slug": "gta-6-soundtrack-radio",
         "title": "GTA 6 Soundtrack: Album, Radiosender und Score",
         "h1": "GTA 6 Musik: Album, Radio und Filmmusik",
-        "desc": "GTA 6 Soundtrack: The Album mit 34 Songs seit 19. November, Filmmusik von Justice am 11. Dezember, alle bekannten Singles und Radiosender. Mit Quellen.",
-        "lead": "Zu GTA VI gibt es zwei Alben: <b>„Grand Theft Auto VI: The Album“</b> mit 34 neuen Songs, erschienen am 19. November, und die <b>Filmmusik von Justice</b>, die am 11. Dezember folgt. Im Spiel kommt die größte Radioauswahl der Reihe dazu.",
+        "desc": "GTA 6 Soundtrack: The Album mit 34 Songs seit 19. November, Filmmusik von Justice seit 11. Dezember, alle bekannten Singles und Radiosender. Mit Quellen.",
+        "lead": "Zu GTA VI gibt es zwei Alben: <b>„Grand Theft Auto VI: The Album“</b> mit 34 neuen Songs, erschienen am 19. November, und die <b>Filmmusik von Justice</b>, die seit dem 11. Dezember erhältlich ist. Im Spiel kommt die größte Radioauswahl der Reihe dazu.",
         "facts": [
             ("The Album", f"{T_OK} 34 neue Songs, erschienen am 19. November {q(R_ALBUM, 'Rockstar')}"),
-            ("Original Score", f"{T_OK} Justice, 30 Stücke plus Bonus-Tracks, erscheint am 11. Dezember {q(R_MUSIC, 'Rockstar')}"),
+            ("Original Score", f"{T_OK} Justice, 30 Stücke plus 21 digitale Bonusstücke, erschienen am 11. Dezember {q(R_MUSIC, 'Rockstar')}"),
             ("Radio", f"{T_OK} Größte Radioauswahl der Reihe, erstmals mit Podcasts {q(R_RADIO, 'Rockstar')}"),
             ("Vinyl und CD", f"{T_OK} Beide Alben gibt es laut Rockstars Musikseite auch auf Vinyl und CD {q(R_MUSIC, 'Rockstar')}"),
         ],
@@ -352,7 +352,7 @@ GUIDES += [
              "<li>Cardi B: „Don’t Chart“</li>"
              "<li>Keith Richards: „Bright Lights, Big City“</li></ul>"),
             ("Die Filmmusik von Justice",
-             f"<p>Das französische Duo Justice hat die Musik zum Spiel komponiert. Sie passt sich im Spiel dynamisch an das an, was man gerade tut. Das Album „Grand Theft Auto VI: Original Score“ erscheint am <b>11. Dezember</b> mit 30 Stücken, als Download, auf CD und Vinyl {q(R_MUSIC, 'Rockstar')} {q(SCORE, 'Music Week')}. Schon zu hören: „Flower in a Hurricane“ und „Pusher“ mit Gesaffelstein.</p>"),
+             f"<p>Das französische Duo Justice hat die Musik zum Spiel komponiert. Sie passt sich im Spiel dynamisch an das an, was man gerade tut. Das Album „Grand Theft Auto VI: Original Score“ ist am <b>11. Dezember</b> erschienen: 30 Stücke in allen Fassungen, digital 21 Bonusstücke dazu, im Streaming, auf CD und Vinyl {q(R_MUSIC, 'Rockstar')} {q(SCORE, 'Music Week')}. Vorab erschienen waren „Flower in a Hurricane“ und „Pusher“ mit Gesaffelstein.</p>"),
             ("Die Radiosender",
              f"<p>Rockstar hat bisher sechs Sender vorgestellt {q(R_RADIO, 'Rockstar')}:</p><ul class=\"pts\">"
              "<li><b>Cocoteo FM:</b> moderner Latin-Sound mit El Martillo und La Gata.</li>"
@@ -365,7 +365,7 @@ GUIDES += [
              "<p>Alles zum Start steht im <a href=\"gta-6-release-deutschland.html\">Ratgeber zum Release in Deutschland</a>.</p>"),
         ],
         "faq": [
-            ("Wann ist der GTA 6 Soundtrack erschienen?", "„Grand Theft Auto VI: The Album“ ist am 19. November 2026 zusammen mit dem Spiel erschienen. Die Filmmusik von Justice folgt am 11. Dezember."),
+            ("Wann ist der GTA 6 Soundtrack erschienen?", "„Grand Theft Auto VI: The Album“ ist am 19. November 2026 zusammen mit dem Spiel erschienen. Die Filmmusik von Justice ist am 11. Dezember 2026 erschienen."),
             ("Wer macht die Musik zu GTA 6?", "Die Filmmusik stammt vom französischen Duo Justice. Auf dem Album sind unter anderem Travis Scott, Cardi B, Morgan Wallen, Rauw Alejandro, Yung Lean und Keith Richards."),
             ("Welcher Song läuft im GTA 6 Launch-Trailer?", "„Flower in a Hurricane“ von Justice mit Tame Impala, SZA und King Gizzard and The Lizard Wizard."),
             ("Welche Radiosender gibt es in GTA 6?", "Bisher vorgestellt: Cocoteo FM, Back Country Radio, AfroBank FM, The Chamber 106.6, Flash FM und Dirty South Classics."),
