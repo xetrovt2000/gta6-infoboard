@@ -7,14 +7,11 @@ Countdown-Einträge („Noch 34 Tage“) bekommen keine Seite.
 import html, json, re
 from pathlib import Path
 
-from zeit import ortszeit
+from zeit import ortszeit, tage
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://leonida-news.de/"
-YEAR = 2026
 MIN_WOERTER = 30  # kürzere Meldungen: noindex und nicht in die Sitemap (Seite und Link bleiben)
-MONTHS = {m: i for i, m in enumerate(
-    "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(), 1)}
 WD = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split()
 MN = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 
@@ -28,12 +25,11 @@ def parse(src):
     a = src.index('id="live"')
     b = src.index('<aside class="side">')
     live = src[a:b]
-    items, day = [], None
+    items, day, kopf = [], None, iter(tage(live))
     for li in re.finditer(r"<li([^>]*)>(.*?)</li>", live, flags=re.S):
         attrs, body = li.groups()
         if 'class="day"' in attrs:
-            m = re.search(r"(\d{1,2})\.\s*(\w+)", text(body))
-            day = (int(m.group(1)), MONTHS[m.group(2)])
+            day = next(kopf)
             continue
         t = re.search(r"<time>(\d{1,2}):(\d{2})</time>", body)
         lid = re.search(r'\bid="(m-[^"]+)"', attrs)
@@ -58,7 +54,7 @@ def parse(src):
         bodyhtml = re.sub(r'href="#', 'href="../#', bodyhtml).strip()
         desc = text(bodyhtml)
         items.append(dict(
-            id=lid.group(1), when=ortszeit(YEAR, day[1], day[0], int(t.group(1)), int(t.group(2))),
+            id=lid.group(1), when=ortszeit(day[2], day[1], day[0], int(t.group(1)), int(t.group(2))),
             title=title, tag=(tag.group(1), tag.group(2)) if tag else None, body=bodyhtml, desc=desc,
             srcs=srcs.group(1).strip() if srcs else "", pic=(pic.group(1), pic.group(2)) if pic else None,
             struck="<s>" in div, kurz=len(desc.split()) < MIN_WOERTER))
