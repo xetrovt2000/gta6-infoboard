@@ -4,7 +4,6 @@ Aufruf im Repo-Ordner:  python tools/build_feed.py
 Nach jedem Ticker-Update ausführen und feed.xml mit committen.
 """
 import hashlib, html, re
-from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -12,7 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://leonida-news.de/"
 YEAR = 2026
 MAX_ITEMS = 40
-TZ = timezone(timedelta(hours=2))  # MESZ; Ticker-Zeiten sind MESZ
 MONTHS = {m: i for i, m in enumerate(
     "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(), 1)}
 
@@ -51,6 +49,7 @@ if live != src[a:b]:
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_pages import build as build_pages
+from zeit import MESZ, ortszeit
 pages = build_pages()
 
 def text(s):
@@ -77,8 +76,9 @@ for li in re.finditer(r"<li([^>]*)>(.*?)</li>", live, flags=re.S):
     title = text(bold.group(1)).rstrip(":.") if bold else (full[:90] + ("…" if len(full) > 90 else ""))
     if tag:
         title = f"[{tag.group(1)}] {title}"
-    when = datetime(YEAR, day[1], day[0], int(t.group(1)), int(t.group(2)), tzinfo=TZ)
-    guid = hashlib.sha1(f"{when.isoformat()}|{full}".encode()).hexdigest()[:16]
+    when = ortszeit(YEAR, day[1], day[0], int(t.group(1)), int(t.group(2)))
+    # Die Kennung rechnet absichtlich immer mit +02:00 (wie bis 23.12.2026). Ändert sie sich, postet autopost.py alte Meldungen erneut.
+    guid = hashlib.sha1(f"{when.replace(tzinfo=MESZ).isoformat()}|{full}".encode()).hexdigest()[:16]
     lid = re.search(r'\bid="([^"]+)"', attrs)
     items.append((when, title, full, guid, lid.group(1) if lid else "live"))
 

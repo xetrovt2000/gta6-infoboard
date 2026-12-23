@@ -5,13 +5,14 @@ bringen Google-Treffer für einzelne Themen und schöne Vorschauen beim Teilen (
 Countdown-Einträge („Noch 34 Tage“) bekommen keine Seite.
 """
 import html, json, re
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from zeit import ortszeit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://leonida-news.de/"
 YEAR = 2026
-TZ = timezone(timedelta(hours=2))
+MIN_WOERTER = 30  # kürzere Meldungen: noindex und nicht in die Sitemap (Seite und Link bleiben)
 MONTHS = {m: i for i, m in enumerate(
     "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(), 1)}
 WD = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split()
@@ -57,10 +58,10 @@ def parse(src):
         bodyhtml = re.sub(r'href="#', 'href="../#', bodyhtml).strip()
         desc = text(bodyhtml)
         items.append(dict(
-            id=lid.group(1), when=datetime(YEAR, day[1], day[0], int(t.group(1)), int(t.group(2)), tzinfo=TZ),
+            id=lid.group(1), when=ortszeit(YEAR, day[1], day[0], int(t.group(1)), int(t.group(2))),
             title=title, tag=(tag.group(1), tag.group(2)) if tag else None, body=bodyhtml, desc=desc,
             srcs=srcs.group(1).strip() if srcs else "", pic=(pic.group(1), pic.group(2)) if pic else None,
-            struck="<s>" in div))
+            struck="<s>" in div, kurz=len(desc.split()) < MIN_WOERTER))
     return items
 
 
@@ -114,6 +115,70 @@ GUIDE_LINKS = ('<section class="more"><h2>Ratgeber</h2><ul>' + "".join(
     f'<li><a href="../ratgeber/{g["slug"]}.html">{html.escape(g["h1"])}</a></li>' for g in build_guides.GUIDES) + '</ul></section>')
 
 
+FOOTER = '''<footer>Leonida News Network · GTA 6 News auf Deutsch, jede Meldung mit Quellenstempel · Inoffizielle Fanseite, nicht verbunden mit Rockstar Games oder Take-Two<br><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a><a class="xc" href="https://xetcraft.de" title="Xetcraft: die Werkstatt von XetrovT2000"><span>Ein Projekt von</span><img src="../xetcraft-logo.png" width="95" height="22" alt="Xetcraft"></a></footer>'''
+
+
+def archiv(items):
+    """Übersicht aller Meldungen unter n/index.html, damit jede Meldungsseite von der Startseite aus erreichbar ist."""
+    e = lambda s: html.escape(s, quote=True)
+    url = SITE + "n/"
+    title = "GTA 6 News-Archiv: alle Meldungen"
+    desc = "Alle GTA 6 Meldungen seit September 2026 nach Monat sortiert, mit Quellen und Stempeln: offiziell, berichtet, Gerücht oder Leak."
+    parts, monat = [], None
+    for it in items:
+        m = (it["when"].year, it["when"].month)
+        if m != monat:
+            if monat:
+                parts.append("</ul></section>")
+            parts.append(f'<section class="more"><h2>{MN[m[1]-1]} {m[0]}</h2><ul>')
+            monat = m
+        stamp = f' <span class="st {it["tag"][0]}">{e(it["tag"][1])}</span>' if it["tag"] else ""
+        t = f'<s>{e(it["title"])}</s>' if it["struck"] else e(it["title"])
+        parts.append(f'<li><time datetime="{it["when"].isoformat()}">{it["when"]:%d.%m.}</time><a href="{it["id"]}.html">{t}</a>{stamp}</li>')
+    parts.append("</ul></section>")
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url,
+          "inLanguage": "de-DE", "description": desc}
+    return f"""<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title} | LNN</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leonida News Network">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}og.jpg?v=2">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07070c">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="alternate" type="application/rss+xml" title="LNN Liveticker" href="{SITE}feed.xml">
+<link rel="stylesheet" href="../fonts/fonts.css?v=2">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>{CSS}.st{{font-size:12px;margin-left:6px;white-space:nowrap}}</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="../"><i>LNN</i> Leonida News Network</a><a class="live" href="../#live">Zum Liveticker</a></header>
+<main>
+<h1>Alle GTA 6 Meldungen</h1>
+<div class="body"><p>{len(items)} Meldungen aus unserem Liveticker, die neueste zuerst.</p></div>
+{"".join(parts)}
+<a class="cta" href="../">Zum Liveticker</a>
+{GUIDE_LINKS}
+</main>
+{FOOTER}
+<script data-goatcounter="https://gta6-infoboard.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
+"""
+
+
 def page(it, prev, nxt, latest):
     e = lambda s: html.escape(s, quote=True)
     url = f"{SITE}n/{it['id']}.html"
@@ -130,6 +195,7 @@ def page(it, prev, nxt, latest):
            if it["pic"] else "")
     more = "".join(f'<li><time>{o["when"]:%d.%m.}</time><a href="{o["id"]}.html">{e(o["title"])}</a></li>'
                    for o in latest if o is not it)[:6000]
+    robots = '\n<meta name="robots" content="noindex,follow">' if it["kurz"] else ""
     nav = ""
     if nxt or prev:
         nav = '<div class="nav">' + (f'<a href="{nxt["id"]}.html">← Neuere: {e(nxt["title"][:60])}</a>' if nxt else "<span></span>") \
@@ -141,7 +207,7 @@ def page(it, prev, nxt, latest):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(short(it['title']))} | GTA 6 News | LNN</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Leonida News Network">
 <meta property="og:title" content="{e(it['title'])}">
@@ -173,10 +239,10 @@ def page(it, prev, nxt, latest):
 <a class="cta" href="../#{it['id']}">Alle GTA-6-News im Liveticker</a>
 <a class="dc" href="https://discord.gg/5anXePGCPg" rel="noopener">💬 Diskutier mit: <b>#leonida-news</b> auf dem Xetcraft-Discord</a>
 {nav}
-<section class="more"><h2>Neueste Meldungen</h2><ul>{more}</ul></section>
+<section class="more"><h2>Neueste Meldungen</h2><ul>{more}</ul><p><a href="./">Alle Meldungen im Archiv</a></p></section>
 {GUIDE_LINKS}
 </main>
-<footer>Leonida News Network · GTA 6 News auf Deutsch, jede Meldung mit Quellenstempel · Inoffizielle Fanseite, nicht verbunden mit Rockstar Games oder Take-Two<br><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a><a class="xc" href="https://xetcraft.de" title="Xetcraft: die Werkstatt von XetrovT2000"><span>Ein Projekt von</span><img src="../xetcraft-logo.png" width="95" height="22" alt="Xetcraft"></a></footer>
+{FOOTER}
 <script data-goatcounter="https://gta6-infoboard.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
@@ -198,11 +264,13 @@ def build():
         new = page(it, prev, nxt, latest)
         if not f.exists() or f.read_text(encoding="utf-8") != new:
             f.write_text(new, encoding="utf-8", newline="\n")
+    (out / "index.html").write_text(archiv(items), encoding="utf-8", newline="\n")
     for f in out.glob("m-*.html"):
         if f.name not in keep:
             f.unlink()
     urls = [f"  <url><loc>{SITE}</loc><lastmod>{items[0]['when']:%Y-%m-%d}</lastmod></url>"]
-    urls += [f"  <url><loc>{SITE}n/{it['id']}.html</loc><lastmod>{it['when']:%Y-%m-%d}</lastmod></url>" for it in items]
+    urls += [f"  <url><loc>{SITE}n/{it['id']}.html</loc><lastmod>{it['when']:%Y-%m-%d}</lastmod></url>" for it in items if not it["kurz"]]
+    urls.insert(1, f"  <url><loc>{SITE}n/</loc><lastmod>{items[0]['when']:%Y-%m-%d}</lastmod></url>")
     urls.append(f"  <url><loc>{SITE}countdown.html</loc></url>")
     import build_guides
     urls += [f"  <url><loc>{SITE}{p}</loc><lastmod>{build_guides.STAND[0]}</lastmod></url>" for p in build_guides.build()]
